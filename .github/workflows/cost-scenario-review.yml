@@ -1,0 +1,29 @@
+name: Cost scenario review
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'index-*.html'
+      - 'test-locales.cjs'
+      - 'test.cjs'
+      - 'test_browser.py'
+      - '.github/workflows/cost-scenario-review.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test local cost scenario
+        run: node test.cjs
+      - name: Test all five locale variants
+        run: node test-locales.cjs
+      - name: Install pinned browser test dependency
+        run: python3 -m pip install playwright==1.62.0
+      - name: Install Chromium
+        run: python3 -m playwright install --with-deps chromium
+      - name: Check native validation and keyboard in all five locale variants
+        run: python3 test_browser.py
