@@ -14,12 +14,12 @@ for(const [lang,route,file,fmt] of locales){
  assert.equal((html.match(/id="spend"/g)||[]).length,1);
  const code=html.match(/<script>([\s\S]*?)<\/script>/)[1], math=code.slice(0,code.indexOf('const money'));
  if(common===null) common=math;else assert.equal(math,common);
- const vals={spend:{value:'10000'},idle:{value:'10'},rights:{value:'5'},commit:{value:'0'},out:{textContent:''},scenario:{addEventListener(_,fn){this.submit=fn}}};
+ const vals={spend:{value:'10000'},idle:{value:'10'},rights:{value:'5'},commit:{value:'0'},out:{textContent:'INITIAL'},scenario:{addEventListener(type,fn){this[type]=fn;}}};
  const ctx={document:{getElementById(id){return vals[id]}},Intl,Number,Math};vm.createContext(ctx);vm.runInContext(code,ctx);
  assert.equal(ctx.scenario(0,100,100,100).percent,0);assert.equal(ctx.scenario(10000,10,5,0).saved,1450);
  vals.scenario.submit({preventDefault(){}});assert(vals.out.textContent.includes(new Intl.NumberFormat(fmt,{style:'currency',currency:'USD'}).format(1450)));
  assert(!/NaN|Infinity/.test(vals.out.textContent));
- vals.spend.value='';vals.scenario.submit({preventDefault(){}});assert(!vals.out.textContent.includes(new Intl.NumberFormat(fmt,{style:'currency',currency:'USD'}).format(1450)));
+ vals.spend.value='';vals.scenario.input();assert.equal(vals.out.textContent,'INITIAL');vals.scenario.submit({preventDefault(){}});assert(!vals.out.textContent.includes(new Intl.NumberFormat(fmt,{style:'currency',currency:'USD'}).format(1450)));
  assert(!/fetch\(|XMLHttpRequest|sendBeacon/.test(html));
  console.log(lang+' parity, navigation, output and input assertions passed');
 }
