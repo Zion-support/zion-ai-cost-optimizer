@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zion AI Cost Optimizer | Cenário de economia em nuvem</title>
+<meta name="description" content="Simule um cenário fictício de custos em nuvem usando suas próprias hipóteses, sem conectar uma conta de nuvem.">
+<link rel="canonical" href="https://ziontechgroup.com/zion-ai-cost-optimizer/index-pt-br.html">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/zion-ai-cost-optimizer/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/zion-ai-cost-optimizer/index-pt-br.html">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/zion-ai-cost-optimizer/index-es.html">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/zion-ai-cost-optimizer/index-fr.html">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/zion-ai-cost-optimizer/index-de.html">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/zion-ai-cost-optimizer/">
+<style>
+:root{color-scheme:dark;font-family:system-ui;background:#0d1117;color:#e6edf3}
+*{box-sizing:border-box}
+body{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,2rem);line-height:1.55}
+h1{color:#8abaff;overflow-wrap:anywhere;line-height:1.15}
+a{color:#8abaff}
+p{max-width:70ch}
+form{display:grid;gap:1rem;background:#161b22;padding:1.25rem;border:1px solid #49515d;border-radius:.75rem}
+label{display:grid;gap:.3rem;font-weight:600}
+input{font:inherit;padding:.6rem;max-width:100%;width:100%;background:#0d1117;color:inherit;border:1px solid #8b949e;border-radius:.4rem}
+button{font:inherit;background:#185dbb;color:#fff;border:0;padding:.7rem 1rem;border-radius:.5rem;cursor:pointer;font-weight:650}
+:focus-visible{outline:3px solid #ffcf66;outline-offset:3px}
+nav{display:flex;gap:1rem;flex-wrap:wrap}
+#out{display:block;margin-top:1rem;background:#161b22;padding:1rem;border-radius:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3rem}
+.hint{color:#c4ccd6;font-size:.95rem}
+</style>
+</head>
+<body>
+<header><nav aria-label="Navegação Zion"><a href="https://ziontechgroup.com/pt/" hreflang="pt-BR">Início Zion</a><a href="https://ziontechgroup.com/zion-app-network/home-pt.html" hreflang="pt-BR">Rede de apps</a><a href="https://ziontechgroup.com/pt/discovery/#dq" hreflang="pt-BR">Discovery online gratuito</a></nav><nav aria-label="Idiomas"><a href="index.html" hreflang="en" lang="en">English</a><a href="index-pt-br.html" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português</a><a href="index-es.html" hreflang="es" lang="es">Español</a><a href="index-fr.html" hreflang="fr" lang="fr">Français</a><a href="index-de.html" hreflang="de" lang="de">Deutsch</a></nav></header>
+<main id="main">
+<h1>Zion AI Cost Optimizer</h1>
+<p>Simule custos em nuvem com hipóteses explícitas. Esta é uma calculadora local, não uma auditoria de IA nem uma previsão. Nenhuma conta de nuvem é conectada e os dados informados não são enviados.</p>
+<p id="assumptions" class="hint">Os valores iniciais são exemplos fictícios, não referências de economia. Informe percentuais obtidos em sua própria avaliação autorizada. As reduções incidem sucessivamente sobre o custo restante, em vez de somar os percentuais. Oportunidades reais podem se sobrepor ou envolver tarifas, tributos e compromissos que a calculadora não modela.</p>
+<form id="scenario" aria-describedby="assumptions">
+<label for="spend">Gasto mensal em nuvem (USD)<input id="spend" name="spend" type="number" min="0" max="1000000000000" step="any" required value="10000"></label>
+<label for="idle">Hipótese de redução de recursos ociosos (%)<input id="idle" name="idle" type="number" min="0" max="100" step="any" required value="10"></label>
+<label for="rights">Redução por redimensionamento do gasto restante (%)<input id="rights" name="rights" type="number" min="0" max="100" step="any" required value="5"></label>
+<label for="commit">Redução por compromissos do gasto restante (%)<input id="commit" name="commit" type="number" min="0" max="100" step="any" required value="0"></label>
+<button type="submit">Calcular cenário</button>
+</form>
+<output id="out" role="status" aria-live="polite" aria-atomic="true" for="spend idle rights commit">Informe ou ajuste as hipóteses e selecione Calcular cenário.</output>
+<h2>Próximos passos</h2>
+<p>Revise faturamento e compromissos com os responsáveis financeiros e de nuvem. Valide cada oportunidade, custo de implementação, risco e aprovação escrita antes de agir.</p>
+<p><a href="https://ziontechgroup.com/zion-ai-finops/" hreflang="en">Explorar AI FinOps (em inglês)</a> · <a href="https://ziontechgroup.com/pt/discovery/#dq" hreflang="pt-BR">Iniciar Discovery online gratuito</a></p>
+</main>
+<footer><a href="https://github.com/Zion-support/zion-ai-cost-optimizer">Código no GitHub</a> · <a href="mailto:commercial@ziontechgroup.com">Contatar o Comercial Zion</a></footer>
+<script>
+function scenario(spend, idle, rights, commit) {
+  const rates = [idle, rights, commit];
+  if (!Number.isFinite(spend) || spend < 0 || spend > 1e12 ||
+      rates.some(rate => !Number.isFinite(rate) || rate < 0 || rate > 100)) return null;
+  let remaining = spend;
+  const reductions = rates.map(rate => {
+    const amount = remaining * (rate / 100);
+    remaining = Math.max(0, remaining - amount);
+    return amount;
+  });
+  const saved = spend - remaining;
+  return { reductions, remaining, saved, percent: spend === 0 ? 0 : saved / spend * 100 };
+}
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' });
+document.getElementById('scenario').addEventListener('submit', event => {
+  event.preventDefault();
+  const inputs = ['spend','idle','rights','commit'].map(id => document.getElementById(id));
+  const result = inputs.some(input => input.value.trim() === '') ? null : scenario(...inputs.map(input => Number(input.value)));
+  const out = document.getElementById('out');
+  if (!result) { out.textContent = 'Informe um gasto válido não negativo e percentuais entre 0 e 100.'; return; }
+  out.textContent = [
+    'Cenário mensal ilustrativo (USD)',
+    'Redução de recursos ociosos: ' + money.format(result.reductions[0]),
+    'Redução por redimensionamento: ' + money.format(result.reductions[1]),
+    'Redução por compromissos: ' + money.format(result.reductions[2]),
+    'Redução total simulada: ' + money.format(result.saved) + ' (' + new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(result.percent) + '%)',
+    'Gasto restante simulado: ' + money.format(result.remaining),
+    'Não é cotação, economia garantida nem autorização para alterar infraestrutura.'
+  ].join('\n');
+});
+</script>
+</body>
+</html>
