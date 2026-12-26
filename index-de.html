@@ -19,15 +19,15 @@ body{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,2rem);line-height:1.55}
 h1{color:#8abaff;overflow-wrap:anywhere;line-height:1.15}
 a{color:#8abaff}
 p{max-width:70ch}
-form{display:grid;gap:1rem;background:#161b22;padding:1.25rem;border:1px solid #49515d;border-radius:.75rem}
-label{display:grid;gap:.3rem;font-weight:600}
-input{font:inherit;padding:.6rem;max-width:100%;width:100%;background:#0d1117;color:inherit;border:1px solid #8b949e;border-radius:.4rem}
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;background:#161b22;padding:1.25rem;border:1px solid #49515d;border-radius:.75rem}
+label{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:.3rem;font-weight:600}
+input{font:inherit;min-width:0;padding:.6rem;max-width:100%;width:100%;background:#0d1117;color:inherit;border:1px solid #8b949e;border-radius:.4rem}
 button{font:inherit;background:#185dbb;color:#fff;border:0;padding:.7rem 1rem;border-radius:.5rem;cursor:pointer;font-weight:650}
 :focus-visible{outline:3px solid #ffcf66;outline-offset:3px}
 nav{display:flex;gap:1rem;flex-wrap:wrap}
 #out{display:block;margin-top:1rem;background:#161b22;padding:1rem;border-radius:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3rem}
 .hint{color:#c4ccd6;font-size:.95rem}
-</style>
+body{overflow-wrap:anywhere}button{max-width:100%;overflow-wrap:anywhere}@media(max-width:390px){body{padding:12px}form{padding:12px}nav{gap:.75rem}h1{font-size:1.75rem}}</style>
 </head>
 <body>
 <header><nav aria-label="Zion-Navigation"><a href="https://ziontechgroup.com/de/" hreflang="de">Zion-Startseite</a><a href="https://ziontechgroup.com/zion-app-network/home-de.html" hreflang="de">App-Netzwerk</a><a href="https://ziontechgroup.com/de/discovery/#dq" hreflang="de">Kostenloses Online-Discovery</a></nav><nav aria-label="Sprachen"><a href="index.html" hreflang="en" lang="en">English</a><a href="index-pt-br.html" hreflang="pt-BR" lang="pt-BR">Português</a><a href="index-es.html" hreflang="es" lang="es">Español</a><a href="index-fr.html" hreflang="fr" lang="fr">Français</a><a href="index-de.html" hreflang="de" lang="de" aria-current="page">Deutsch</a></nav></header>
@@ -63,6 +63,10 @@ function scenario(spend, idle, rights, commit) {
   return { reductions, remaining, saved, percent: spend === 0 ? 0 : saved / spend * 100 };
 }
 const money = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'USD' });
+const initialOutput = document.getElementById('out').textContent;
+document.getElementById('scenario').addEventListener('input', () => {
+  document.getElementById('out').textContent = initialOutput;
+});
 document.getElementById('scenario').addEventListener('submit', event => {
   event.preventDefault();
   const inputs = ['spend','idle','rights','commit'].map(id => document.getElementById(id));
