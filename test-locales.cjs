@@ -8,6 +8,12 @@ for(const [lang,route,file,fmt] of locales){
  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
  for(const [l,r,f] of locales)assert(html.includes('href="'+f+'" hreflang="'+l+'" lang="'+l+'"'));
  assert(html.includes('https://ziontechgroup.com/'+route+'/discovery/#dq'));
+ const finops='https://ziontechgroup.com/zion-ai-finops/'+(route==='en'?'':route+'/')+'#cost-per-accepted';
+ assert(html.includes('id="finops-link" href="'+finops+'" lang="'+lang+'" hreflang="'+lang+'"'));
+ assert.equal((html.match(/id="finops-link"/g)||[]).length,1);
+ assert(html.includes('id="finops-handoff"') && html.indexOf('id="finops-link"')>html.indexOf('</form>'));
+ const readme=fs.readFileSync(path.join(__dirname,'README.md'),'utf8');
+ assert(readme.includes(finops));assert.doesNotMatch(readme,/Idle\/oversized resource detection|Monthly waste report/);
  assert(html.includes('https://ziontechgroup.com/'+route+'/'));
  assert(html.includes('https://ziontechgroup.com/zion-app-network/'+(route==='en'?'':'home-'+route+'.html')));
  assert(html.includes('aria-live="polite"') && html.includes('aria-describedby="assumptions"'));
