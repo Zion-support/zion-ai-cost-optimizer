@@ -14,7 +14,16 @@ def check(browser, width, locale):
     network, errors = [], []
     page.on("request", lambda req: network.append(req.url) if req.url.startswith(("https://","http://")) else None)
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.route("**/*", lambda r: r.abort() if r.request.url.startswith(("http://","https://")) else r.continue_())
+    finops = "https://ziontechgroup.com/zion-ai-finops/" + ("" if route == "en" else route + "/") + "#cost-per-accepted"
+    def route_handler(r):
+        if r.request.url == finops.split("#")[0]:
+            assert r.request.method == "GET" and r.request.post_data is None
+            r.fulfill(status=200, content_type="text/html; charset=utf-8", body=f'<!doctype html><html lang="{lang}"><main><h1 id="cost-per-accepted">FinOps example fixture</h1></main></html>')
+        elif r.request.url.startswith(("http://","https://")):
+            r.abort()
+        else:
+            r.continue_()
+    page.route("**/*", route_handler)
     start = (ROOT/file).as_uri()
     page.goto(start)
     expect(page.locator("html")).to_have_attribute("lang", lang)
@@ -64,6 +73,33 @@ def check(browser, width, locale):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), f"overflow {lang} {width}"
     assert not network, network
     assert not errors, errors
+    # New separate navigation contract: fresh defaults, no calculation or submission.
+    page.goto("about:blank")
+    page.goto(start)
+    for field, value in zip((spend,idle,rights,commit),("10000","10","5","0")):
+        expect(field).to_have_value(value)
+    expect(output).to_have_text(initial)
+    link = page.locator("#finops-link")
+    expect(link).to_have_attribute("href",finops)
+    expect(link).to_have_attribute("lang",lang)
+    expect(link).to_have_attribute("hreflang",lang)
+    for _ in range(20):
+        page.keyboard.press("Tab")
+        if link.evaluate("(e)=>document.activeElement===e"):
+            break
+    expect(link).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(finops)
+    expect(page.locator("html")).to_have_attribute("lang",lang)
+    expect(page.locator("#cost-per-accepted")).to_be_visible()
+    assert network == [finops.split("#")[0]], network
+    page.go_back()
+    expect(page).to_have_url(start)
+    for field, value in zip((spend,idle,rights,commit),("10000","10","5","0")):
+        expect(field).to_have_value(value)
+    expect(output).to_have_text(initial)
+    assert not errors, errors
+    print(f"Chromium {lang} {width}px: native FinOps GET-only keyboard roundtrip, original defaults and output unchanged")
     page.close()
     print(f"Chromium {lang} {width}px: keyboard inputs, sequential arithmetic, zero, stale output, native validation, offline, layout OK")
 with sync_playwright() as p:
